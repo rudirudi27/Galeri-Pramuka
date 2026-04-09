@@ -1,22 +1,29 @@
 <?php
 
-namespace App\Models; // WAJIB: Harus pakai 's' di belakang Model
+namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
-class Posts extends Model // WAJIB: Namanya 'Post', bukan 'Posts'
+class Posts extends Model
 {
-    use HasFactory;
-
-    protected $table = 'posts'; // Pastikan nama tabel di DB kamu 'posts'
-
-    protected $fillable = [
-        'title', 'content', 'status', 'kategori_id', 'user_id'
-    ];
-
-    public function galeries()
+    // Hubungan ke tabel Kategori (Many-to-One)
+    public function kategori(): BelongsTo
     {
-        return $this->hasMany(Galery::class);
+        // Sesuaikan 'kategori_id' dengan nama kolom foreign key di tabel posts Anda
+        return $this->belongsTo(Kategori::class, 'kategori_id');
+    }
+
+    // Hubungan ke tabel User/Penulis (Many-to-One)
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
+
+    // Hubungan ke tabel Galery (One-to-Many)
+    public function galeries(): HasMany
+    {
+        return $this->hasMany(Galery::class, 'post_id');
     }
 }

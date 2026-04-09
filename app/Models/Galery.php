@@ -3,29 +3,21 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Galery extends Model
 {
-    use HasFactory;
+    // Gunakan hasOne jika satu galeri hanya milik satu post
+public function post(): BelongsTo
+{
+    // Pastikan 'post_id' ada di tabel 'galeries'
+    return $this->belongsTo(Posts::class, 'post_id');
+}
 
-    protected $fillable = ['status', 'post_id']; // Tambahkan post_id jika perlu
-
-    /**
-     * Relasi ke Model Post
-     */
-    public function post()
-    { 
-        // Laravel perlu tahu Post itu ada di mana, 
-        // jadi kita panggil lengkap dengan Namespacenya
-        return $this->belongsTo(\App\Models\Post::class);
-    }
-
-    /**
-     * Relasi ke Model Foto
-     */
-    public function fotos()
+    // Hubungan ke tabel Foto
+    public function fotos(): HasMany
     {
-        return $this->hasMany(\App\Models\Foto::class);
+        return $this->hasMany(Foto::class, 'galery_id');
     }
 }

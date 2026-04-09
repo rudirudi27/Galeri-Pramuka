@@ -30,12 +30,12 @@ class HomeController extends Controller
 
         // Peta Sekolah: ambil galeri yang post-nya "Peta Sekolah"
 
-        $petaSekolah = Galery::whereHas('post.kategori', function ($query) 
-        {
-            $query->where('judul', 'Peta Sekolah'); })
-                  ->with('fotos', 'post')
-                  ->latest()
-                  ->first();
+        $petaSekolah = Galery::whereHas('post.kategori', function ($query) {
+            $query->where('judul', 'Peta Sekolah'); 
+        })
+            ->with(['fotos', 'post'])
+            ->latest()
+            ->first();
 
         return view('beranda', compact('posts', 'galeries', 'petaSekolah'));
     }
@@ -51,10 +51,8 @@ class HomeController extends Controller
         $post->load(['kategori', 'user', 'galeries.fotos']);
 
         // Ambill semua foto dari semua galeri post ini
-        $allPhotos = collect();
-        foreach ($post->galeries as $galery) {
-            $allPhotos = $allPhotos->merge($galery->fotos);
-        }
+        // Gantikan loop foreach lama dengan ini:
+        $allPhotos = $post->galeries->flatMap->fotos;
 
         // Ambil foto pertama untuk hero image
         $heroImage = $allPhotos->first()?->file;
